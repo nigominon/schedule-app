@@ -1,0 +1,687 @@
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: "Segoe UI", sans-serif;
+    background: #f4f6fb;
+    color: #333;
+}
+
+.auth-container {
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+}
+
+.auth-card {
+    width: 100%;
+    max-width: 420px;
+    background: white;
+    padding: 40px;
+    border-radius: 14px;
+    box-shadow: 0 5px 25px rgba(0, 0, 0, 0.06);
+}
+
+.auth-card h1 {
+    text-align: center;
+    font-size: 27px;
+    color: #344b80;
+    margin-bottom: 8px;
+}
+
+.subtitle {
+    text-align: center;
+    color: #888;
+    margin-bottom: 30px;
+    font-size: 14px;
+}
+
+.auth-card label {
+    display: block;
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 8px;
+    margin-top: 18px;
+}
+
+.auth-card input {
+    width: 100%;
+    padding: 13px;
+    border: 1px solid #ddd;
+    border-radius: 7px;
+    font-size: 15px;
+    outline: none;
+}
+
+.auth-card input:focus {
+    border-color: #5878c5;
+    box-shadow: 0 0 0 2px rgba(88, 120, 197, 0.12);
+}
+
+.auth-card button {
+    width: 100%;
+    margin-top: 25px;
+    padding: 14px;
+    border: none;
+    border-radius: 7px;
+    background: #526fae;
+    color: white;
+    font-size: 16px;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.auth-card button:hover {
+    background: #405c98;
+}
+
+.auth-card button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.auth-link {
+    margin-top: 25px;
+    text-align: center;
+    font-size: 13px;
+    color: #777;
+}
+
+.auth-link a {
+    color: #526fae;
+    text-decoration: none;
+    font-weight: bold;
+}
+
+.auth-link a:hover {
+    text-decoration: underline;
+}
+
+.error-message {
+    color: #d9534f;
+    font-size: 13px;
+    margin-top: 12px;
+    line-height: 1.5;
+}
+
+
+/* ヘッダー */
+
+.topbar {
+    background: white;
+    border-bottom: 1px solid #e8eaf0;
+    padding: 15px 30px;
+}
+
+.topbar-inner {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+}
+
+.brand {
+    color: #344b80;
+    font-size: 22px;
+    font-weight: bold;
+    text-decoration: none;
+}
+
+.user-area {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+#user-email {
+    font-size: 13px;
+    color: #777;
+}
+
+.logout-button {
+    background: #e76b6b;
+    color: white;
+    border: none;
+    padding: 9px 16px;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.logout-button:hover {
+    background: #d95757;
+}
+
+/* ホーム画面 */
+
+.dashboard {
+    max-width: 1100px;
+    margin: 40px auto;
+    padding: 0 20px;
+}
+
+.welcome-section {
+    margin-bottom: 30px;
+}
+
+.welcome-section h1 {
+    font-size: 28px;
+    color: #344b80;
+    margin-bottom: 8px;
+}
+
+.welcome-section p {
+    color: #888;
+    font-size: 14px;
+}
+
+.dashboard-card {
+    background: white;
+    padding: 25px;
+    border-radius: 12px;
+    margin-bottom: 25px;
+    box-shadow: 0 3px 15px rgba(0, 0, 0, 0.04);
+}
+
+.section-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+.section-heading h2 {
+    font-size: 19px;
+    color: #444;
+}
+
+.coming-soon {
+    background: #edf0f7;
+    color: #687da8;
+    font-size: 12px;
+    padding: 5px 10px;
+    border-radius: 20px;
+}
+
+.empty-calendar,
+.empty-schedule {
+    min-height: 130px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+    color: #999;
+    background: #fafbfe;
+    border-radius: 8px;
+    font-size: 14px;
+}
+
+.calendar-icon {
+    font-size: 35px;
+    margin-bottom: 10px;
+}
+
+/* スマートフォン対応 */
+
+@media (max-width: 600px) {
+    .topbar {
+        padding: 15px;
+    }
+
+    .topbar-inner {
+        align-items: flex-start;
+    }
+
+    .brand {
+        font-size: 18px;
+    }
+
+    #user-email {
+        display: none;
+    }
+
+    .dashboard {
+        margin-top: 25px;
+    }
+
+    .welcome-section h1 {
+        font-size: 23px;
+    }
+}
+
+
+/* 予定登録フォーム */
+
+.dashboard-card form label {
+    display: block;
+    font-size: 14px;
+    font-weight: 600;
+    margin-top: 18px;
+    margin-bottom: 7px;
+}
+
+.dashboard-card form input,
+.dashboard-card form textarea,
+.dashboard-card form select {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #ddd;
+    border-radius: 7px;
+    font-size: 14px;
+    font-family: inherit;
+}
+
+.dashboard-card form input:focus,
+.dashboard-card form textarea:focus,
+.dashboard-card form select:focus {
+    outline: none;
+    border-color: #526fae;
+}
+
+.form-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 15px;
+}
+
+.dashboard-card form button {
+    width: 100%;
+    margin-top: 25px;
+    padding: 13px;
+    border: none;
+    border-radius: 7px;
+    background: #526fae;
+    color: white;
+    font-size: 15px;
+    cursor: pointer;
+}
+
+.dashboard-card form button:hover {
+    background: #405c98;
+}
+
+.dashboard-card form button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+/* 予定一覧 */
+
+.event-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    padding: 18px 5px;
+    border-bottom: 1px solid #eee;
+}
+
+.event-item:first-child {
+    border-top: 1px solid #eee;
+}
+
+.event-info h3 {
+    font-size: 16px;
+    color: #344b80;
+    margin-bottom: 7px;
+}
+
+.event-info p {
+    font-size: 13px;
+    color: #777;
+    margin-top: 5px;
+}
+
+.event-info .event-memo {
+    color: #555;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.event-info .event-reminder {
+    color: #526fae;
+}
+
+.delete-button {
+    flex-shrink: 0;
+    background: #e76b6b;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    padding: 9px 14px;
+    cursor: pointer;
+}
+
+.delete-button:hover {
+    background: #d95757;
+}
+
+.delete-button:disabled {
+    opacity: 0.6;
+}
+
+/* スマートフォン */
+
+@media (max-width: 600px) {
+
+    .form-row {
+        grid-template-columns: 1fr;
+        gap: 0;
+    }
+
+    .event-item {
+        align-items: flex-start;
+    }
+
+    .event-info {
+        min-width: 0;
+    }
+
+    .event-item h3 {
+        overflow-wrap: anywhere;
+    }
+}
+
+
+/* =========================
+   月間カレンダー
+========================= */
+
+.calendar-header {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 25px;
+    margin-bottom: 15px;
+}
+
+.calendar-header h2 {
+    min-width: 150px;
+    text-align: center;
+    color: #344b80;
+    font-size: 21px;
+}
+
+.calendar-nav {
+    width: 38px;
+    height: 38px;
+    border: none;
+    border-radius: 7px;
+    background: #edf0f7;
+    color: #526fae;
+    font-size: 27px;
+    cursor: pointer;
+}
+
+.calendar-nav:hover {
+    background: #dfe5f2;
+}
+
+.calendar-tools {
+    display: flex;
+    justify-content: flex-end;
+    margin-bottom: 15px;
+}
+
+.today-button {
+    border: 1px solid #526fae;
+    color: #526fae;
+    background: white;
+    border-radius: 6px;
+    padding: 7px 15px;
+    cursor: pointer;
+}
+
+.today-button:hover {
+    background: #f0f3fa;
+}
+
+/* 曜日 */
+
+.calendar-weekdays {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    border-top: 1px solid #eee;
+    border-left: 1px solid #eee;
+}
+
+.calendar-weekdays div {
+    padding: 12px 0;
+    text-align: center;
+    font-size: 13px;
+    font-weight: bold;
+    color: #666;
+    border-right: 1px solid #eee;
+    border-bottom: 1px solid #eee;
+}
+
+.calendar-weekdays .sunday {
+    color: #dc7777;
+}
+
+.calendar-weekdays .saturday {
+    color: #6389c8;
+}
+
+/* 日付マス */
+
+.calendar-grid {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    border-left: 1px solid #eee;
+}
+
+.calendar-day {
+    min-width: 0;
+    min-height: 105px;
+    padding: 8px 5px;
+    background: white;
+    border: none;
+    border-right: 1px solid #eee;
+    border-bottom: 1px solid #eee;
+    text-align: left;
+    cursor: pointer;
+    font-family: inherit;
+    transition: background 0.15s;
+}
+
+.calendar-day:hover {
+    background: #f4f6fb;
+}
+
+.calendar-day.other-month {
+    background: #fafafa;
+}
+
+.calendar-day.other-month .day-number {
+    color: #bbb;
+}
+
+/* 日付番号 */
+
+.day-number {
+    display: inline-flex;
+    width: 27px;
+    height: 27px;
+    justify-content: center;
+    align-items: center;
+    border-radius: 50%;
+    font-size: 13px;
+    color: #444;
+}
+
+/* 今日 */
+
+.calendar-day.is-today .day-number {
+    background: #526fae;
+    color: white;
+}
+
+/* 選択中の日付 */
+
+.calendar-day.is-selected {
+    background: #f0f3fa;
+    box-shadow: inset 0 0 0 2px #526fae;
+}
+
+/* 予定表示 */
+
+.calendar-event-preview {
+    margin-top: 5px;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.calendar-event-name {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    background: #e8edf8;
+    color: #405c98;
+    border-radius: 3px;
+    padding: 3px 4px;
+    font-size: 10px;
+}
+
+.calendar-more {
+    color: #888;
+    font-size: 10px;
+    padding-left: 3px;
+}
+
+/* スマートフォン対応 */
+
+@media (max-width: 600px) {
+
+    .dashboard-card {
+        padding: 15px 10px;
+    }
+
+    .calendar-header {
+        gap: 15px;
+    }
+
+    .calendar-header h2 {
+        font-size: 18px;
+    }
+
+    .calendar-day {
+        min-height: 75px;
+        padding: 5px 2px;
+    }
+
+    .calendar-weekdays div {
+        font-size: 11px;
+        padding: 9px 0;
+    }
+
+    .day-number {
+        width: 23px;
+        height: 23px;
+        font-size: 11px;
+    }
+
+    .calendar-event-name {
+        font-size: 8px;
+        padding: 2px;
+    }
+
+    .calendar-more {
+        font-size: 8px;
+    }
+}
+
+/* 予定の操作ボタン */
+.event-actions {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+}
+
+/* 編集ボタン */
+.edit-button {
+    background-color: #4a90e2;
+    color: white;
+    border: none;
+    padding: 8px 14px;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.edit-button:hover {
+    background-color: #357abd;
+}
+
+/* 削除ボタン */
+.delete-button {
+    background-color: #e74c3c;
+    color: white;
+    border: none;
+    padding: 8px 14px;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.delete-button:hover {
+    background-color: #c0392b;
+}
+
+/* 編集キャンセルボタン */
+.cancel-button {
+    background-color: #777;
+    color: white;
+    border: none;
+    padding: 12px;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.cancel-button:hover {
+    background-color: #555;
+}
+
+.cancel-button[hidden] {
+    display: none;
+}
+
+/* カレンダー内の予定表示 */
+.calendar-event-preview {
+    width: 100%;
+    margin-top: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+/* 予定名 */
+.calendar-event-name {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 4px 6px;
+    background-color: #e8eef9;
+    border-left: 3px solid #5876b2;
+    border-radius: 3px;
+    color: #354f80;
+    font-size: 12px;
+    text-align: left;
+
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* 3件目以降の表示 */
+.calendar-more {
+    color: #5876b2;
+    font-size: 11px;
+    text-align: left;
+    padding-left: 5px;
+}
