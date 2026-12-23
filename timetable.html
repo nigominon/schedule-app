@@ -1,0 +1,113 @@
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>時間割 | Schedule App</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+    <header class="topbar">
+        <div class="topbar-inner">
+            <a href="index.html" class="brand">Schedule App</a>
+
+            <nav class="main-nav">
+                <a href="index.html">ホーム</a>
+                <a href="calendar.html">カレンダー</a>
+                <a href="timetable.html" class="active">時間割</a>
+            </nav>
+
+            <div class="user-area">
+                <span id="user-email"></span>
+                <button id="logout-button" class="logout-button">
+                    ログアウト
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="dashboard">
+
+        <section class="welcome-section">
+            <h1>時間割</h1>
+            <p>毎週繰り返す時間割を登録できます。</p>
+        </section>
+
+        <section class="dashboard-card">
+
+            <div class="section-heading">
+                <h2>週間時間割</h2>
+                <p>各曜日の授業名を入力してください。</p>
+            </div>
+
+            <div class="timetable-container">
+                <table class="timetable-table">
+                    <thead>
+                        <tr>
+                            <th>時限</th>
+                            <th>月曜日</th>
+                            <th>火曜日</th>
+                            <th>水曜日</th>
+                            <th>木曜日</th>
+                            <th>金曜日</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        <tr>
+                            <th>1限目</th>
+                            <td><input type="text" id="mon-1" placeholder="授業名"></td>
+                            <td><input type="text" id="tue-1" placeholder="授業名"></td>
+                            <td><input type="text" id="wed-1" placeholder="授業名"></td>
+                            <td><input type="text" id="thu-1" placeholder="授業名"></td>
+                            <td><input type="text" id="fri-1" placeholder="授業名"></td>
+                        </tr>
+
+                        <tr>
+                            <th>2限目</th>
+                            <td><input type="text" id="mon-2" placeholder="授業名"></td>
+                            <td><input type="text" id="tue-2" placeholder="授業名"></td>
+                            <td><input type="text" id="wed-2" placeholder="授業名"></td>
+                            <td><input type="text" id="thu-2" placeholder="授業名"></td>
+                            <td><input type="text" id="fri-2" placeholder="授業名"></td>
+                        </tr>
+
+                        <tr>
+                            <th>3限目</th>
+                            <td><input type="text" id="mon-3" placeholder="授業名"></td>
+                            <td><input type="text" id="tue-3" placeholder="授業名"></td>
+                            <td><input type="text" id="wed-3" placeholder="授業名"></td>
+                            <td><input type="text" id="thu-3" placeholder="授業名"></td>
+                            <td><input type="text" id="fri-3" placeholder="授業名"></td>
+                        </tr>
+
+                        <tr>
+                            <th>4限目</th>
+                            <td><input type="text" id="mon-4" placeholder="授業名"></td>
+                            <td><input type="text" id="tue-4" placeholder="授業名"></td>
+                            <td><input type="text" id="wed-4" placeholder="授業名"></td>
+                            <td><input type="text" id="thu-4" placeholder="授業名"></td>
+                            <td><input type="text" id="fri-4" placeholder="授業名"></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <p id="timetable-message" class="error-message"></p>
+
+            <div class="form-buttons">
+                <button type="button" id="save-timetable-button">
+                    時間割を保存
+                </button>
+            </div>
+
+        </section>
+
+    </main>
+
+    <script type="module" src="js/timetable.js"></script>
+
+</body>
+</html>

@@ -10,6 +10,7 @@ import {
     collection,
     addDoc,
     getDocs,
+    getDoc,
     deleteDoc,
     updateDoc,
     doc,
@@ -28,8 +29,6 @@ const todayTitle = document.getElementById("today-title");
 const todayWeekday = document.getElementById("today-weekday");
 const todayEventList = document.getElementById("today-event-list");
 
-const backToTodayButton = document.getElementById("back-to-today");
-
 const addEventButton = document.getElementById("add-event-button");
 const quickEventSection = document.getElementById("quick-event-section");
 const closeEventFormButton = document.getElementById("close-event-form");
@@ -47,7 +46,6 @@ const miniCalendarTitle = document.getElementById("mini-calendar-title");
 const miniCalendarGrid = document.getElementById("mini-calendar-grid");
 const miniPrevMonthButton = document.getElementById("mini-prev-month");
 const miniNextMonthButton = document.getElementById("mini-next-month");
-const miniTodayButton = document.getElementById("mini-today-button");
 
 // =========================
 // データ
@@ -56,14 +54,19 @@ const miniTodayButton = document.getElementById("mini-today-button");
 let currentUser = null;
 let events = [];
 
-let selectedDate = getTodayString();
+let weeklyTimetable = {};
 
+// 教科ごとのメモ
+let subjectMemoCache = {};
+
+// メモの読み込み競合を防ぐ番号
+let subjectMemoLoadId = 0;
+let memoLoadId = 0;
+
+let selectedDate = getTodayString();
 let calendarDate = parseDate(selectedDate);
 
 let editingEventId = null;
-
-// メモの読み込み競合を防ぐための番号
-let memoLoadId = 0;
 
 // =========================
 // 日付関連
@@ -130,6 +133,7 @@ function changeSelectedDate(dateString) {
     }
 
     loadDailyMemo();
+    loadSubjectMemos();
 }
 
 // =========================
@@ -157,7 +161,6 @@ async function loadEvents() {
         }));
 
         sortEvents();
-
         renderEventList();
 
     } catch (error) {
@@ -167,6 +170,43 @@ async function loadEvents() {
             "予定を取得できませんでした。";
     }
 }
+
+// =========================
+// 毎週の時間割取得
+// =========================
+
+async function loadWeeklyTimetable() {
+    if (!currentUser) return;
+
+    try {
+        const timetableRef = doc(
+            db,
+            "users",
+            currentUser.uid,
+            "timetable",
+            "weekly"
+        );
+
+        const snapshot = await getDoc(timetableRef);
+
+        if (snapshot.exists()) {
+            weeklyTimetable = snapshot.data().schedule || {};
+        } else {
+            weeklyTimetable = {};
+        }
+
+        renderEventList();
+
+    } catch (error) {
+        console.error("時間割取得エラー:", error);
+
+        weeklyTimetable = {};
+    }
+}
+
+// =========================
+// 予定の並び替え
+// =========================
 
 function sortEvents() {
     events.sort((a, b) => {
@@ -181,20 +221,219 @@ function sortEvents() {
 }
 
 // =========================
+// 曜日に対応する時間割を取得
+// =========================
+
+function getTimetableForDate(dateString) {
+    const date = parseDate(dateString);
+
+    const dayKeys = [
+        null,
+        "mon",
+        "tue",
+        "wed",
+        "thu",
+        "fri",
+        null
+    ];
+
+    const dayKey = dayKeys[date.getDay()];
+
+    if (!dayKey) {
+        return [];
+    }
+
+    const daySchedule = weeklyTimetable[dayKey] || {};
+
+    return [1, 2, 3, 4]
+        .map(period => ({
+            period,
+            title: String(daySchedule[period] || "").trim()
+        }))
+        .filter(item => item.title !== "");
+}
+
+// =========================
+// 教科メモの読み込み
+// =========================
+
+async function loadSubjectMemos() {
+    if (!currentUser) return;
+
+    const requestId = ++subjectMemoLoadId;
+
+    const timetableEvents = getTimetableForDate(selectedDate);
+
+    const subjects = [
+        ...new Set(timetableEvents.map(item => item.title))
+    ];
+
+    subjectMemoCache = {};
+
+    if (subjects.length === 0) {
+        renderEventList();
+        return;
+    }
+
+    try {
+        const results = await Promise.all(
+            subjects.map(async subject => {
+                const subjectId = encodeURIComponent(subject);
+
+                const memoRef = doc(
+                    db,
+                    "users",
+                    currentUser.uid,
+                    "subjectMemos",
+                    subjectId
+                );
+
+                const snapshot = await getDoc(memoRef);
+
+                return {
+                    subject,
+                    content: snapshot.exists()
+                        ? snapshot.data().content || ""
+                        : ""
+                };
+            })
+        );
+
+        if (requestId !== subjectMemoLoadId) return;
+
+        results.forEach(item => {
+            subjectMemoCache[item.subject] = item.content;
+        });
+
+        renderEventList();
+
+    } catch (error) {
+        console.error("教科メモ取得エラー:", error);
+
+        if (requestId !== subjectMemoLoadId) return;
+
+        alert("教科メモを読み込めませんでした。");
+        renderEventList();
+    }
+}
+
+// =========================
+// 教科メモの保存
+// =========================
+
+async function saveSubjectMemo(subject, content, button, status) {
+    if (!currentUser) return;
+
+    button.disabled = true;
+    status.textContent = "保存中...";
+
+    try {
+        const subjectId = encodeURIComponent(subject);
+
+        const memoRef = doc(
+            db,
+            "users",
+            currentUser.uid,
+            "subjectMemos",
+            subjectId
+        );
+
+        if (content.trim() === "") {
+            await deleteDoc(memoRef);
+        } else {
+            await setDoc(memoRef, {
+                subject,
+                content,
+                updatedAt: serverTimestamp()
+            });
+        }
+
+        subjectMemoCache[subject] = content;
+
+        // 同じ教科のメモ欄をすべて同期
+        const memoAreas = todayEventList.querySelectorAll(
+            ".subject-memo-input"
+        );
+
+        memoAreas.forEach(area => {
+            if (area.dataset.subject === subject) {
+                area.value = content;
+            }
+        });
+
+        status.textContent = "保存しました";
+
+    } catch (error) {
+        console.error("教科メモ保存エラー:", error);
+
+        status.textContent = "保存に失敗しました";
+
+        alert("教科メモの保存に失敗しました。");
+
+    } finally {
+        button.disabled = false;
+    }
+}
+
+// =========================
+// 通常の予定メモ保存
+// =========================
+
+async function saveEventMemo(event, content, button, status) {
+    if (!currentUser) return;
+
+    button.disabled = true;
+    status.textContent = "保存中...";
+
+    try {
+        await updateDoc(
+            doc(
+                db,
+                "users",
+                currentUser.uid,
+                "events",
+                event.id
+            ),
+            {
+                memo: content
+            }
+        );
+
+        events = events.map(item =>
+            item.id === event.id
+                ? { ...item, memo: content }
+                : item
+        );
+
+        status.textContent = "保存しました";
+
+    } catch (error) {
+        console.error("予定メモ保存エラー:", error);
+
+        status.textContent = "保存に失敗しました";
+
+        alert("予定メモの保存に失敗しました。");
+
+    } finally {
+        button.disabled = false;
+    }
+}
+
+// =========================
 // 予定一覧表示
 // =========================
 
 function renderEventList() {
-    todayTitle.textContent = formatDate(selectedDate);
-    todayWeekday.textContent = formatWeekday(selectedDate);
 
     todayEventList.replaceChildren();
+
+    const timetableEvents = getTimetableForDate(selectedDate);
 
     const dayEvents = events.filter(
         event => event.date === selectedDate
     );
 
-    if (dayEvents.length === 0) {
+    if (timetableEvents.length === 0 && dayEvents.length === 0) {
         const empty = document.createElement("p");
 
         empty.className = "empty-schedule";
@@ -204,6 +443,81 @@ function renderEventList() {
 
         return;
     }
+
+    // =========================
+    // 時間割
+    // =========================
+
+    timetableEvents.forEach(item => {
+        const card = document.createElement("div");
+        card.className = "event-item timetable-event-item";
+
+        const info = document.createElement("div");
+        info.className = "event-info";
+
+        const title = document.createElement("h3");
+        title.textContent = item.title;
+
+        const period = document.createElement("p");
+        period.textContent = `${item.period}限目`;
+
+        info.append(title, period);
+
+        // 教科メモ入力欄
+        const memoArea = document.createElement("textarea");
+
+        memoArea.className = "subject-memo-input";
+        memoArea.placeholder = `${item.title}のメモ`;
+        memoArea.maxLength = 5000;
+        memoArea.value = subjectMemoCache[item.title] || "";
+        memoArea.dataset.subject = item.title;
+
+        // 同じ教科の入力欄を同期
+        memoArea.addEventListener("input", () => {
+            const sameSubjectAreas =
+                todayEventList.querySelectorAll(
+                    ".subject-memo-input"
+                );
+
+            sameSubjectAreas.forEach(area => {
+                if (
+                    area !== memoArea &&
+                    area.dataset.subject === item.title
+                ) {
+                    area.value = memoArea.value;
+                }
+            });
+        });
+
+        const memoFooter = document.createElement("div");
+        memoFooter.className = "memo-footer";
+
+        const status = document.createElement("span");
+
+        const saveButton = document.createElement("button");
+        saveButton.type = "button";
+        saveButton.className = "primary-button";
+        saveButton.textContent = "メモを保存";
+
+        saveButton.addEventListener("click", () => {
+            saveSubjectMemo(
+                item.title,
+                memoArea.value,
+                saveButton,
+                status
+            );
+        });
+
+        memoFooter.append(status, saveButton);
+
+        card.append(info, memoArea, memoFooter);
+
+        todayEventList.appendChild(card);
+    });
+
+    // =========================
+    // 通常の予定
+    // =========================
 
     dayEvents.forEach(event => {
         const card = document.createElement("div");
@@ -219,9 +533,37 @@ function renderEventList() {
         time.textContent =
             `${event.startTime} ～ ${event.endTime}`;
 
-        const memo = document.createElement("p");
-        memo.className = "event-memo";
-        memo.textContent = event.memo || "";
+        info.append(title, time);
+
+        // 予定メモ入力欄
+        const memoArea = document.createElement("textarea");
+
+        memoArea.className = "event-memo-input";
+        memoArea.placeholder = "この予定のメモ";
+        memoArea.maxLength = 1000;
+        memoArea.value = event.memo || "";
+
+        const memoFooter = document.createElement("div");
+        memoFooter.className = "memo-footer";
+
+        const status = document.createElement("span");
+        status.textContent = "予定ごとのメモ";
+
+        const saveMemoButton = document.createElement("button");
+        saveMemoButton.type = "button";
+        saveMemoButton.className = "primary-button";
+        saveMemoButton.textContent = "メモを保存";
+
+        saveMemoButton.addEventListener("click", () => {
+            saveEventMemo(
+                event,
+                memoArea.value,
+                saveMemoButton,
+                status
+            );
+        });
+
+        memoFooter.append(status, saveMemoButton);
 
         const reminder = document.createElement("p");
         reminder.className = "event-reminder";
@@ -231,12 +573,9 @@ function renderEventList() {
                 ? "通知なし"
                 : `${event.reminderMinutes}分前に通知`;
 
-        info.append(title, time, memo, reminder);
-
         const actions = document.createElement("div");
         actions.className = "event-actions";
 
-        // 編集ボタン
         const editButton = document.createElement("button");
 
         editButton.type = "button";
@@ -247,7 +586,6 @@ function renderEventList() {
             startEditing(event);
         });
 
-        // 削除ボタン
         const deleteButton = document.createElement("button");
 
         deleteButton.type = "button";
@@ -292,7 +630,13 @@ function renderEventList() {
 
         actions.append(editButton, deleteButton);
 
-        card.append(info, actions);
+        card.append(
+            info,
+            memoArea,
+            memoFooter,
+            reminder,
+            actions
+        );
 
         todayEventList.appendChild(card);
     });
@@ -311,10 +655,8 @@ function renderMiniCalendar() {
 
     miniCalendarGrid.replaceChildren();
 
-    // 月初の曜日
     const firstDay = new Date(year, month, 1).getDay();
 
-    // 42マス表示
     const startDate = new Date(year, month, 1 - firstDay);
 
     for (let i = 0; i < 42; i++) {
@@ -330,17 +672,14 @@ function renderMiniCalendar() {
         button.className = "mini-calendar-day";
         button.textContent = date.getDate();
 
-        // 当月以外
         if (date.getMonth() !== month) {
             button.classList.add("other-month");
         }
 
-        // 今日
         if (dateString === getTodayString()) {
             button.classList.add("is-today");
         }
 
-        // 選択中の日付
         if (dateString === selectedDate) {
             button.classList.add("is-selected");
         }
@@ -351,7 +690,6 @@ function renderMiniCalendar() {
                 closeEventForm();
             }
 
-            // 選択した日付の月にカレンダーを合わせる
             calendarDate = new Date(
                 date.getFullYear(),
                 date.getMonth(),
@@ -365,7 +703,6 @@ function renderMiniCalendar() {
     }
 }
 
-// 前の月
 miniPrevMonthButton.addEventListener("click", () => {
     calendarDate = new Date(
         calendarDate.getFullYear(),
@@ -376,7 +713,6 @@ miniPrevMonthButton.addEventListener("click", () => {
     renderMiniCalendar();
 });
 
-// 次の月
 miniNextMonthButton.addEventListener("click", () => {
     calendarDate = new Date(
         calendarDate.getFullYear(),
@@ -385,34 +721,6 @@ miniNextMonthButton.addEventListener("click", () => {
     );
 
     renderMiniCalendar();
-});
-
-// 今日
-miniTodayButton.addEventListener("click", () => {
-    const today = getTodayString();
-
-    calendarDate = parseDate(today);
-
-    if (editingEventId) {
-        resetEditMode();
-        closeEventForm();
-    }
-
-    changeSelectedDate(today);
-});
-
-// 今日に戻るボタン
-backToTodayButton.addEventListener("click", () => {
-    const today = getTodayString();
-
-    calendarDate = parseDate(today);
-
-    if (editingEventId) {
-        resetEditMode();
-        closeEventForm();
-    }
-
-    changeSelectedDate(today);
 });
 
 // =========================
@@ -432,14 +740,6 @@ async function loadDailyMemo() {
     memoStatus.textContent = "読み込み中...";
 
     try {
-        const memoRef = doc(
-            db,
-            "users",
-            currentUser.uid,
-            "dailyMemos",
-            selectedDate
-        );
-
         const snapshot = await getDocs(
             collection(
                 db,
@@ -449,7 +749,6 @@ async function loadDailyMemo() {
             )
         );
 
-        // 読み込み中に日付が変更された場合は反映しない
         if (requestId !== memoLoadId) return;
 
         const memoData = snapshot.docs.find(
@@ -477,12 +776,10 @@ async function loadDailyMemo() {
     }
 }
 
-// メモ入力時
 dailyMemo.addEventListener("input", () => {
     memoStatus.textContent = "未保存の変更があります";
 });
 
-// メモ保存
 saveMemoButton.addEventListener("click", async () => {
     if (!currentUser) return;
 
@@ -510,7 +807,6 @@ saveMemoButton.addEventListener("click", async () => {
             });
         }
 
-        // 保存中に日付が変わっていない場合だけ表示を更新
         if (selectedDate === saveDate) {
             memoStatus.textContent = "保存しました";
         }
@@ -621,7 +917,6 @@ addEventButton.addEventListener("click", () => {
     }
 });
 
-// フォームを閉じる
 closeEventFormButton.addEventListener("click", () => {
     closeEventForm();
 });
@@ -647,7 +942,6 @@ eventForm.addEventListener("submit", async (event) => {
         document.getElementById("event-reminder").value
     );
 
-    // 必須項目
     if (!title || !date || !startTime || !endTime) {
         eventError.textContent =
             "必要な項目をすべて入力してください。";
@@ -669,7 +963,6 @@ eventForm.addEventListener("submit", async (event) => {
         return;
     }
 
-    // 日付確認
     const dateObject = parseDate(date);
 
     if (
@@ -682,7 +975,6 @@ eventForm.addEventListener("submit", async (event) => {
         return;
     }
 
-    // 時刻確認
     const timePattern = /^([01]\d|2[0-3]):[0-5]\d$/;
 
     if (
@@ -711,7 +1003,6 @@ eventForm.addEventListener("submit", async (event) => {
 
     eventSubmit.disabled = true;
 
-    // 編集中のIDを保存しておく
     const targetEventId = editingEventId;
 
     try {
@@ -780,6 +1071,9 @@ eventForm.addEventListener("submit", async (event) => {
         renderEventList();
         renderMiniCalendar();
 
+        loadDailyMemo();
+        loadSubjectMemos();
+
     } catch (error) {
         console.error("予定保存エラー:", error);
 
@@ -811,8 +1105,11 @@ onAuthStateChanged(auth, async (user) => {
 
     await Promise.all([
         loadEvents(),
-        loadDailyMemo()
+        loadDailyMemo(),
+        loadWeeklyTimetable()
     ]);
+
+    await loadSubjectMemos();
 });
 
 // =========================

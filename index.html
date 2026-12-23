@@ -34,15 +34,8 @@
             <!-- 左側：予定 -->
             <section class="today-section">
 
-                <div class="today-header">
-                    <div class="today-date-area">
-                        <h1 id="today-title"></h1>
-                        <p id="today-weekday"></p>
-                    </div>
-
-                    <button id="back-to-today" class="secondary-button">
-                        今日に戻る
-                    </button>
+                <div id="today-event-list" class="today-event-list">
+                    <p>予定を読み込み中...</p>
                 </div>
 
                 <div class="today-actions">
@@ -50,11 +43,6 @@
                         ＋ 予定を追加
                     </button>
                 </div>
-
-                <div id="today-event-list" class="today-event-list">
-                    <p>予定を読み込み中...</p>
-                </div>
-
                 <!-- 予定追加・編集フォーム -->
                 <section id="quick-event-section"
                     class="quick-event-section" hidden>
@@ -175,11 +163,6 @@
                             →
                         </button>
                     </div>
-
-                    <button id="mini-today-button"
-                        class="secondary-button">
-                        今日
-                    </button>
 
                     <div class="mini-calendar-weekdays">
                         <span>日</span>

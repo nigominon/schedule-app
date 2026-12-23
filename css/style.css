@@ -20,7 +20,7 @@
     --text: #30394b;
     --muted: #8490a3;
     --border: #e7ebf2;
-    --background: #f5f7fb;
+    --background: #7f8ba2;
     --white: #ffffff;
     --danger: #e76b6b;
     --shadow: 0 4px 18px rgba(35, 53, 85, 0.05);
@@ -295,7 +295,7 @@ a {
 .primary-button,
 .secondary-button {
     border-radius: 8px;
-    padding: 10px 16px;
+    padding: 15px 16px;
     font-size: 13px;
     font-weight: 600;
     transition: 0.2s;
@@ -351,7 +351,7 @@ a {
 }
 
 #today-event-list {
-    min-height: 100px;
+    min-height: 80px;
 }
 
 .event-item {
@@ -455,7 +455,7 @@ a {
 }
 
 .form-group {
-    margin-bottom: 16px;
+    margin-bottom: 10px;
 }
 
 .form-group label {
@@ -1070,4 +1070,252 @@ a {
     .event-actions {
         flex-direction: column;
     }
+}
+
+
+/* =========================
+   時間割登録画面
+========================= */
+
+.timetable-container {
+    width: 100%;
+    overflow-x: auto;
+    margin-top: 20px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+}
+
+.timetable-table {
+    width: 100%;
+    min-width: 700px;
+    border-collapse: collapse;
+    table-layout: fixed;
+    background: white;
+}
+
+.timetable-table th,
+.timetable-table td {
+    border: 1px solid var(--border);
+    padding: 12px 8px;
+    text-align: center;
+}
+
+.timetable-table thead th {
+    background: #f3f6fc;
+    color: #52658a;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.timetable-table tbody th {
+    width: 90px;
+    background: #f8f9fc;
+    color: #52658a;
+    font-size: 13px;
+    white-space: nowrap;
+}
+
+.timetable-table td {
+    background: white;
+}
+
+.timetable-table input {
+    width: 100%;
+    min-width: 0;
+    padding: 10px 7px;
+    border: 1px solid #dfe4ed;
+    border-radius: 7px;
+    background: #fafbfe;
+    color: var(--text);
+    font-size: 13px;
+    outline: none;
+    transition: 0.2s;
+}
+
+.timetable-table input:focus {
+    border-color: #7893ce;
+    background: white;
+    box-shadow: 0 0 0 3px rgba(82, 111, 174, 0.1);
+}
+
+.timetable-table input::placeholder {
+    color: #aab2c0;
+}
+
+#timetable-message {
+    margin-top: 15px;
+}
+
+#save-timetable-button {
+    min-width: 150px;
+    padding: 11px 22px;
+    border: none;
+    border-radius: 8px;
+    background: var(--primary);
+    color: white;
+    font-size: 14px;
+    font-weight: 600;
+    transition: 0.2s;
+}
+
+#save-timetable-button:hover {
+    background: var(--primary-dark);
+}
+
+#save-timetable-button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+/* スマートフォン対応 */
+@media (max-width: 700px) {
+
+    .timetable-container {
+        margin-top: 15px;
+    }
+
+    .timetable-table {
+        min-width: 650px;
+    }
+
+    .timetable-table th,
+    .timetable-table td {
+        padding: 9px 6px;
+    }
+
+    .timetable-table input {
+        padding: 9px 5px;
+        font-size: 12px;
+    }
+
+    #save-timetable-button {
+        width: 100%;
+    }
+}
+
+
+/* =========================
+   予定・時間割カードの2段レイアウト
+========================= */
+
+.event-item {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    padding: 12px 16px;
+    border-bottom: 1px solid #edf0f5;
+}
+
+/* タイトル・時間 */
+.event-info {
+    width: 100%;
+    flex: none;
+}
+
+.event-info h3 {
+    font-size: 17px;
+    margin-bottom: 3px;
+}
+
+.event-info p {
+    margin-top: 3px;
+}
+
+/* メモ欄 */
+.subject-memo-input,
+.event-memo-input {
+    display: block;
+    width: 100%;
+    min-height: 50px;
+    margin-top: 15px;
+    padding: 11px 13px;
+    border: 1px solid #e2e7f0;
+    border-radius: 8px;
+    background: #fafbfe;
+    color: var(--text);
+    font-size: 12px;
+    line-height: 1.7;
+    resize: vertical;
+    outline: none;
+}
+
+.subject-memo-input:focus,
+.event-memo-input:focus {
+    border-color: #7893ce;
+    background: white;
+}
+
+/* メモ保存部分 */
+.event-item .memo-footer {
+    margin-top: 8px;
+}
+
+.event-item .memo-footer span {
+    font-size: 11px;
+    color: var(--muted);
+}
+
+/* 編集・削除ボタン */
+.event-item .event-actions {
+    margin-top: 12px;
+    justify-content: flex-end;
+}
+
+/* 通知表示 */
+.event-item .event-reminder {
+    margin-top: 12px;
+}
+
+/* スマートフォン */
+@media (max-width: 700px) {
+    .event-item {
+        padding: 12px 5px;
+    }
+
+    .subject-memo-input,
+    .event-memo-input {
+        min-height: 100px;
+        font-size: 12px;
+    }
+}
+
+/* メモ保存ボタンを1段目の右上に配置 */
+.event-item {
+    position: relative;
+}
+
+.event-item .memo-footer {
+    position: absolute;
+    top: 40px;
+    right: 16px;
+    margin: 0;
+}
+
+.event-item .memo-footer .primary-button {
+    padding: 7px 12px;
+    font-size: 12px;
+}
+
+/* タイトルと保存ボタンが重ならないようにする */
+.event-item .event-info {
+    padding-right: 90px;
+}
+
+/* 予定ごとの区切り線 */
+.event-item {
+    border-bottom: 2px solid #dce2ec;
+    padding-bottom: 16px;
+    margin-bottom: 8px;
+}
+
+/* 最後の予定は余白を少し調整 */
+.event-item:last-child {
+    margin-bottom: 0;
+}
+
+#add-event-button {
+    display: block;
+    width: 50%;
+    margin: 0 auto;
 }
