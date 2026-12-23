@@ -13,6 +13,11 @@
         <div class="topbar-inner">
             <a href="index.html" class="brand">Schedule App</a>
 
+            <nav class="main-nav">
+                <a href="index.html" class="active">ホーム</a>
+                <a href="calendar.html">カレンダー</a>
+            </nav>
+
             <div class="user-area">
                 <span id="user-email"></span>
                 <button id="logout-button" class="logout-button">
@@ -24,115 +29,177 @@
 
     <main class="dashboard">
 
-        <section class="welcome-section">
-            <h1>マイスケジュール</h1>
-            <p>今日も予定を整理しましょう。</p>
-        </section>
+        <div class="dashboard-layout">
 
-        <!-- 月間カレンダー -->
-        <section class="dashboard-card">
-            <div class="calendar-header">
-                <button id="prev-month" class="calendar-nav">‹</button>
+            <!-- 左側：予定 -->
+            <section class="today-section">
 
-                <h2 id="calendar-title"></h2>
-
-                <button id="next-month" class="calendar-nav">›</button>
-            </div>
-
-            <div class="calendar-tools">
-                <button id="today-button" class="today-button">
-                    今日
-                </button>
-            </div>
-
-            <div class="calendar-weekdays">
-                <div class="sunday">日</div>
-                <div>月</div>
-                <div>火</div>
-                <div>水</div>
-                <div>木</div>
-                <div>金</div>
-                <div class="saturday">土</div>
-            </div>
-
-            <div id="calendar-grid" class="calendar-grid"></div>
-        </section>
-
-        <!-- 選択日の予定 -->
-        <section class="dashboard-card">
-            <div class="section-heading">
-                <h2 id="selected-date-title">今日の予定</h2>
-            </div>
-
-            <div id="event-list">
-                <p class="empty-schedule">読み込み中...</p>
-            </div>
-        </section>
-
-        <!-- 予定登録 -->
-        <section class="dashboard-card">
-            <div class="section-heading">
-                <h2>予定を登録</h2>
-            </div>
-
-            <form id="event-form">
-
-                <label for="event-title">予定名</label>
-                <input
-                    type="text"
-                    id="event-title"
-                    maxlength="100"
-                    placeholder="例：会議"
-                    required
-                >
-
-                <div class="form-row">
-                    <div>
-                        <label for="event-date">日付</label>
-                        <input type="date" id="event-date" required>
+                <div class="today-header">
+                    <div class="today-date-area">
+                        <h1 id="today-title"></h1>
+                        <p id="today-weekday"></p>
                     </div>
 
-                    <div>
-                        <label for="event-start">開始時刻</label>
-                        <input type="time" id="event-start" required>
-                    </div>
-
-                    <div>
-                        <label for="event-end">終了時刻</label>
-                        <input type="time" id="event-end" required>
-                    </div>
-                </div>
-
-                <label for="event-memo">メモ</label>
-                <textarea
-                    id="event-memo"
-                    maxlength="1000"
-                    placeholder="予定の詳細など"
-                    rows="3"
-                ></textarea>
-
-                <label for="event-reminder">リマインド</label>
-                <select id="event-reminder">
-                    <option value="0">通知なし</option>
-                    <option value="5">5分前</option>
-                    <option value="10">10分前</option>
-                    <option value="15" selected>15分前</option>
-                    <option value="30">30分前</option>
-                    <option value="60">1時間前</option>
-                    <option value="1440">1日前</option>
-                </select>
-
-                <p id="event-error" class="error-message"></p>
-
-                <div class="form-buttons">
-                    <button type="submit" id="event-submit">予定を登録</button>
-                    <button type="button" id="event-cancel" class="cancel-button" hidden>
-                        編集をキャンセル
+                    <button id="back-to-today" class="secondary-button">
+                        今日に戻る
                     </button>
                 </div>
 
-            </form>
-        </section>
+                <div class="today-actions">
+                    <button id="add-event-button" class="primary-button">
+                        ＋ 予定を追加
+                    </button>
+                </div>
+
+                <div id="today-event-list" class="today-event-list">
+                    <p>予定を読み込み中...</p>
+                </div>
+
+                <!-- 予定追加・編集フォーム -->
+                <section id="quick-event-section"
+                    class="quick-event-section" hidden>
+
+                    <div class="section-header">
+                        <h2>予定を追加</h2>
+                        <button id="close-event-form" class="secondary-button">
+                            閉じる
+                        </button>
+                    </div>
+
+                    <form id="event-form">
+
+                        <div class="form-group">
+                            <label for="event-title">予定名</label>
+                            <input
+                                type="text"
+                                id="event-title"
+                                maxlength="100"
+                                required
+                                placeholder="例：ゼミ、アルバイト"
+                            >
+                        </div>
+
+                        <div class="form-group">
+                            <label for="event-date">日付</label>
+                            <input type="date" id="event-date" required>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="event-start">開始時刻</label>
+                                <input type="time" id="event-start" required>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="event-end">終了時刻</label>
+                                <input type="time" id="event-end" required>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="event-memo">予定のメモ</label>
+                            <textarea
+                                id="event-memo"
+                                maxlength="1000"
+                                placeholder="予定についてのメモ"
+                            ></textarea>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="event-reminder">通知</label>
+                            <select id="event-reminder">
+                                <option value="0">通知なし</option>
+                                <option value="5">5分前</option>
+                                <option value="10">10分前</option>
+                                <option value="15" selected>15分前</option>
+                                <option value="30">30分前</option>
+                                <option value="60">1時間前</option>
+                                <option value="1440">1日前</option>
+                            </select>
+                        </div>
+
+                        <p id="event-error" class="error-message"></p>
+
+                        <div class="form-actions">
+                            <button type="submit" id="event-submit"
+                                class="primary-button">
+                                予定を登録
+                            </button>
+                        </div>
+
+                    </form>
+                </section>
+
+            </section>
+
+            <!-- 右側 -->
+            <div class="dashboard-right">
+
+                <!-- 右上：日付ごとのメモ -->
+                <section class="daily-memo-section">
+
+                    <div class="section-header">
+                        <h2>メモ</h2>
+                        <span id="memo-date"></span>
+                    </div>
+
+                    <textarea
+                        id="daily-memo"
+                        maxlength="5000"
+                        placeholder="この日のメモを書いてみましょう..."
+                    ></textarea>
+
+                    <div class="memo-footer">
+                        <span id="memo-status">メモは未保存です</span>
+                        <button id="save-memo-button"
+                            class="primary-button">
+                            保存
+                        </button>
+                    </div>
+
+                </section>
+
+                <!-- 右下：ミニカレンダー -->
+                <section class="mini-calendar-section">
+
+                    <div class="mini-calendar-header">
+                        <button id="mini-prev-month"
+                            class="date-nav-button">
+                            ←
+                        </button>
+
+                        <h2 id="mini-calendar-title"></h2>
+
+                        <button id="mini-next-month"
+                            class="date-nav-button">
+                            →
+                        </button>
+                    </div>
+
+                    <button id="mini-today-button"
+                        class="secondary-button">
+                        今日
+                    </button>
+
+                    <div class="mini-calendar-weekdays">
+                        <span>日</span>
+                        <span>月</span>
+                        <span>火</span>
+                        <span>水</span>
+                        <span>木</span>
+                        <span>金</span>
+                        <span>土</span>
+                    </div>
+
+                    <div id="mini-calendar-grid"
+                        class="mini-calendar-grid">
+                    </div>
+
+                </section>
+
+            </div>
+
+        </div>
 
     </main>
 
